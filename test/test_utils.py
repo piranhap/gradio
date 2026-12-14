@@ -216,6 +216,13 @@ class TestSanitizeForCSV:
         assert sanitize_value_for_csv("=1+2") == "'=1+2"
         assert sanitize_value_for_csv('=1+2";=1+2') == "'=1+2\";=1+2"
 
+    def test_unsafe_value_carriage_return(self):
+        # A value starting with \r can execute a formula in spreadsheets too
+        # (see the OWASP reference), just like one starting with \t.
+        assert sanitize_value_for_csv("\r=1+2") == "'\r=1+2"
+        assert sanitize_value_for_csv("\t=1+2") == "'\t=1+2"
+        assert sanitize_list_for_csv(["abc,\r=def"]) == ["'abc,\r=def"]
+
     def test_safe_value(self):
         assert sanitize_value_for_csv(4) == 4
         assert sanitize_value_for_csv(-44.44) == -44.44
